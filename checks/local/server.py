@@ -6,7 +6,8 @@ missing_api_key without a key, a 403 invalid_api_key with another).
 
   POST /emails              an email sent: its id. With an Idempotency-Key
                             seen before, the same id, and nothing sent;
-                            with the key "flaky", a 500 the first time.
+                            A 500 the first time for a key, or else an
+                            address, that starts with "flaky".
                             A from without "@" is a 422 validation_error.
   GET  /emails?limit&after  the emails sent, newest first, in pages of
                             limit (20 by default), after the id given,
@@ -97,7 +98,8 @@ class Handler(BaseHTTPRequestHandler):
         if urlparse(self.path).path != "/emails":
             return self.error(404, "not_found", "The requested endpoint does not exist.")
         key = self.headers.get("Idempotency-Key")
-        if key and key.startswith("flaky") and first(key):
+        tag = key or str(body.get("to"))
+        if tag.startswith("flaky") and first(tag):
             return self.error(500, "internal_server_error", "An unexpected error occurred.")
         if key in keys:
             return self.send(200, {"id": keys[key]})

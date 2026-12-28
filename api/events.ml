@@ -52,6 +52,7 @@ let send ?idempotency_key ~body () =
              idempotency_key;
          ])
     ~body:(Openapi_runtime.Json_body (Send_event_request.jsont, body))
+    ?idempotent:(Stdlib.Option.map (fun _ -> true) idempotency_key)
     ~response:(Openapi_runtime.Json Send_event_response.jsont) ()
 
 let get ~identifier () =

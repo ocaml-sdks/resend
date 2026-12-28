@@ -85,14 +85,13 @@ let main () =
     let key = Printf.sprintf "resend-api-check/%.0f" (Unix.gettimeofday ()) in
     let send () =
       C.run client
-        (Openapi_runtime.with_idempotent true
-           (A.Emails.send ~idempotency_key:key
-              ~body:
-                (A.Send_email_request.make ~from:"Acme <onboarding@resend.dev>"
-                   ~to_:(String "delivered@resend.dev")
-                   ~subject:"resend-api's live check"
-                   ~text:"Sent by the live check of the OCaml bindings." ())
-              ()))
+        (A.Emails.send ~idempotency_key:key
+           ~body:
+             (A.Send_email_request.make ~from:"Acme <onboarding@resend.dev>"
+                ~to_:(String "delivered@resend.dev")
+                ~subject:"resend-api's live check"
+                ~text:"Sent by the live check of the OCaml bindings." ())
+           ())
     in
     let id (r : A.Send_email_response.t) = opt r.id in
     let* first = step "send" id send in

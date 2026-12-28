@@ -220,6 +220,8 @@ val send :
 
 {b Request:} [POST /emails]
 
+{b Idempotency:} with [idempotency_key], the server performs the request once however many times it gets it, so a runner sends it again after a failure, as it would a [GET].
+
 @param idempotency_key A unique identifier for the request to ensure emails are only sent once. {{:https://resend.com/docs/dashboard/emails/idempotency-keys} Learn more} *)
 
 val get : email_id:string -> unit -> Email.t Openapi_runtime.op
@@ -267,6 +269,8 @@ val send_batch :
 (** Trigger up to 100 batch emails at once.
 
 {b Request:} [POST /emails/batch]
+
+{b Idempotency:} with [idempotency_key], the server performs the request once however many times it gets it, so a runner sends it again after a failure, as it would a [GET].
 
 @param idempotency_key A unique identifier for the request to ensure emails are only sent once. {{:https://resend.com/docs/dashboard/emails/idempotency-keys} Learn more} *)
 

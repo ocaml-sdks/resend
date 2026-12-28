@@ -20,10 +20,6 @@ let send ?idempotency_key ?(from = "Acme <hello@acme.example>") to_ =
          ~text:"Hello from OCaml" ())
     ()
 
-(* A send that may be sent again: with its key, Resend sends it once. *)
-let retried_send ~idempotency_key to_ =
-  Openapi_runtime.with_idempotent true (send ~idempotency_key to_)
-
 let sent (r : Send_email_response.t) = Option.value r.id ~default:"no id"
 let every_email = Emails.list ~limit:2 ()
 

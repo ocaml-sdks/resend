@@ -1,9 +1,9 @@
 send: e1
 send, with a key: e2
 the same key again: e2
-a 500, not sent again: error: HTTP 500: An unexpected error occurred.
+a 500 without a key, not sent again: error: HTTP 500: An unexpected error occurred.
   retry 1 after HTTP 500: An unexpected error occurred.
-a 500, retried with its key: e3
+a 500 with a key, sent again: e3
 an invalid from: error: HTTP 422: Invalid `from` field. The email address needs to follow the `email@example.com` or `Name <email@example.com>` format.
 every email: e3 e2 e1
   retry 1 after HTTP 429: Too many requests. You can only make 2 requests per second. See rate limit response headers for more information. Or contact support to increase rate limit. (rate limited)

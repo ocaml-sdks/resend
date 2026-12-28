@@ -28,6 +28,11 @@ let request name (op : _ Openapi_runtime.op) =
     | [] -> ""
     | q -> "?" ^ String.concat "&" (List.map (fun (k, v) -> k ^ "=" ^ v) q));
   List.iter (fun (k, v) -> Printf.printf "  %s: %s\n" k v) op.headers;
+  (* Whether a runner may send it again after a failure: a send with an
+     idempotency key may be. *)
+  (match op.idempotent with
+  | Some true -> print_endline "  safe to retry"
+  | _ -> ());
   match op.body with
   | Some (Openapi_runtime.Json_body (c, v)) -> Printf.printf "  %s\n" (json c v)
   | _ -> ()
@@ -69,6 +74,12 @@ let () =
             ~html:"<p>Hello</p>"
             ~tags:[ A.Tag.make ~name:"category" ~value:"welcome" () ]
             ())
+       ());
+  request "Emails.send, without a key"
+    (A.Emails.send
+       ~body:
+         (A.Send_email_request.make ~from:"Acme <hello@acme.example>"
+            ~to_:(String "ada@example.com") ~subject:"Hi" ~text:"Hi" ())
        ());
   request "Emails.list" (A.Emails.list ~limit:2 ());
   request "Domains.remove" (A.Domains.remove ~domain_id:"d 1/2" ());

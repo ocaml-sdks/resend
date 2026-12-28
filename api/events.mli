@@ -51,6 +51,8 @@ val send :
 
 {b Request:} [POST /events/send]
 
+{b Idempotency:} with [idempotency_key], the server performs the request once however many times it gets it, so a runner sends it again after a failure, as it would a [GET].
+
 @param idempotency_key A unique key for the request, so the event starts Automation runs only once. Keys are scoped to the event name and the contact ([contact_id] or [email], compared case-insensitively), so the same key with another event or contact is a separate request, and the same contact sent once by [contact_id] and once by [email] counts as two requests. A retry with the same key within 24 hours returns the first successful response, with the [idempotent-replayed: true] header, and starts no runs, even if the [payload] changed. A failed request is not stored, so it can be retried with the same key. Reusing the key while the first request is still running returns a 409. An empty key, or one longer than 256 characters, returns a 400 [invalid_idempotency_key]. {{:https://resend.com/docs/dashboard/automations/trigger#avoid-duplicate-runs} Learn more} *)
 
 val get : identifier:string -> unit -> Event.t Openapi_runtime.op

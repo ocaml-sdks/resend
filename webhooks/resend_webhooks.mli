@@ -8,7 +8,9 @@
     [webhook-timestamp] and [webhook-signature], as the Standard Webhooks
     specification names them). {!receive} checks the signature against the
     body as received, before anything reads it, refuses a delivery sent
-    too long ago, and decodes the event. *)
+    too long ago, and decodes the event. The check is
+    [Openapi_runtime.Standard_webhooks]'s, which other APIs that Svix
+    delivers share. *)
 
 module Event = Event
 
@@ -20,13 +22,11 @@ type delivery = {
   event : Event.t;
 }
 
-type error =
-  [ `Missing_header of string
-  | `Bad_secret  (** Not a signing secret, [whsec_] and base64. *)
-  | `Bad_signature
-  | `Stale of float
-    (** It was sent this many seconds before [now], or after if negative. *)
-  | `Bad_payload of string ]
+type error = [ Openapi_runtime.Standard_webhooks.error | `Bad_payload of string ]
+(** A missing header, a bad secret, a wrong signature, or a delivery sent
+    too long before or after [now] (see
+    [Openapi_runtime.Standard_webhooks.error]), or a body that is not an
+    event. *)
 
 val receive :
   ?previous_secret:string ->
@@ -44,6 +44,7 @@ val receive :
     Header names are matched in any case. *)
 
 val verify :
+  ?previous_secret:string ->
   ?tolerance:float ->
   now:float ->
   secret:string ->
@@ -51,7 +52,8 @@ val verify :
   string ->
   (string * float, error) result
 (** [verify ~now ~secret ~headers body] is {!receive}'s check alone, for a
-    body to decode otherwise: the delivery's ID and time. *)
+    body to decode otherwise: the delivery's ID and time. It is
+    [Openapi_runtime.Standard_webhooks.verify]. *)
 
 val sign : secret:string -> id:string -> timestamp:float -> string -> string
 (** [sign ~secret ~id ~timestamp body] is the value of [svix-signature]

@@ -627,6 +627,8 @@ Sends a reply from the inbox address right away, with no stored draft. The [to] 
 
 {b Request:} [POST /inboxes/{inbox_id}/threads/{thread_id}/emails/{email_id}/reply]
 
+{b Idempotency:} with [idempotency_key], the server performs the request once however many times it gets it, so a runner sends it again after a failure, as it would a [GET].
+
 @param inbox_id The Inbox ID or the inbox email address, such as [support@acme.com]. A value that contains [@] must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox [name]. An address that matches no inbox returns a 404.
 
 @param thread_id The Thread ID.
@@ -648,6 +650,8 @@ val forward_thread_email :
 Forwards a message from the inbox address right away, with no stored draft. The original message is quoted under a forwarded-message banner, below the optional [html] or [text] note. The attachments of the original message are sent with the forward, together with any [attachments] you add. The request returns a 422 when they exceed 25 MB of [content] in total. An original attachment that was sent from a URL ([path]) cannot be forwarded, and the request returns a 422. The whole email, encoded, can be at most 40 MB, or the request returns a 422.
 
 {b Request:} [POST /inboxes/{inbox_id}/threads/{thread_id}/emails/{email_id}/forward]
+
+{b Idempotency:} with [idempotency_key], the server performs the request once however many times it gets it, so a runner sends it again after a failure, as it would a [GET].
 
 @param inbox_id The Inbox ID or the inbox email address, such as [support@acme.com]. A value that contains [@] must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox [name]. An address that matches no inbox returns a 404.
 
@@ -689,6 +693,8 @@ val create_draft :
 Creates an unsent draft on the inbox. Omit [thread_id] and [reply_to_email_id] for a draft that starts a new thread. Pass both together for a reply draft in an existing thread. A reply draft without [to] is addressed to the sender of the email it replies to, or to its Reply-To when set. For an email the inbox sent, it defaults to that email's [to] recipients. Send [to: []] to leave it empty. At least one of [to], [cc], [bcc], [subject], [text], [html] or [attachments] must be non-empty. The combined recipients of [to], [cc] and [bcc] cannot exceed 50. Attachments are stored on the draft, so a [path] file is downloaded when the request is made. Returns 201 for a new draft. Only one unsent reply draft can target an email, so a reply draft request for an email that already has one returns 200 with the ID of the existing draft. An unknown [thread_id], or a [reply_to_email_id] that is not in that thread, returns a 404. That request ignores every other field, except [attachments], which replaces the attachments of the existing draft when sent. A reply draft created without [subject] stores an empty subject. When it is sent, it takes the thread subject, prefixed with [Re:] when it does not already start with it.
 
 {b Request:} [POST /inboxes/{inbox_id}/drafts]
+
+{b Idempotency:} with [idempotency_key], the server performs the request once however many times it gets it, so a runner sends it again after a failure, as it would a [GET].
 
 @param inbox_id The Inbox ID or the inbox email address, such as [support@acme.com]. A value that contains [@] must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox [name]. An address that matches no inbox returns a 404.
 
@@ -750,6 +756,8 @@ val send_draft :
 Sends the draft from the inbox address. A reply draft is sent in its thread. A draft without a thread starts a new thread. The draft must have at least one [to] recipient and [html] or [text], or the request returns a 422. A standalone draft also needs a non-empty [subject]. A reply draft with an empty [subject] is sent with the thread subject, prefixed with [Re:] when it does not already start with it. A draft that was already sent returns a 409. The request body is optional and takes only [headers]. The whole email, encoded, can be at most 40 MB, or the request returns a 422.
 
 {b Request:} [POST /inboxes/{inbox_id}/drafts/{draft_id}/send]
+
+{b Idempotency:} with [idempotency_key], the server performs the request once however many times it gets it, so a runner sends it again after a failure, as it would a [GET].
 
 @param inbox_id The Inbox ID or the inbox email address, such as [support@acme.com]. A value that contains [@] must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox [name]. An address that matches no inbox returns a 404.
 

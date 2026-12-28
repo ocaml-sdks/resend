@@ -634,6 +634,7 @@ let reply_thread_email ~inbox_id ~thread_id ~email_id ?idempotency_key ~body ()
          ])
     ~body:
       (Openapi_runtime.Json_body (Reply_inbox_thread_email_options.jsont, body))
+    ?idempotent:(Stdlib.Option.map (fun _ -> true) idempotency_key)
     ~response:
       (Openapi_runtime.Json Reply_inbox_thread_email_response_success.jsont) ()
 
@@ -659,6 +660,7 @@ let forward_thread_email ~inbox_id ~thread_id ~email_id ?idempotency_key ~body
          ])
     ~body:
       (Openapi_runtime.Json_body (Forward_inbox_thread_email_options.jsont, body))
+    ?idempotent:(Stdlib.Option.map (fun _ -> true) idempotency_key)
     ~response:
       (Openapi_runtime.Json Forward_inbox_thread_email_response_success.jsont)
     ()
@@ -709,6 +711,7 @@ let create_draft ~inbox_id ?idempotency_key ~body () =
              idempotency_key;
          ])
     ~body:(Openapi_runtime.Json_body (Create_inbox_draft_options.jsont, body))
+    ?idempotent:(Stdlib.Option.map (fun _ -> true) idempotency_key)
     ~response:(Openapi_runtime.Json Create_inbox_draft_response_success.jsont)
     ()
 
@@ -769,4 +772,5 @@ let send_draft ~inbox_id ~draft_id ?idempotency_key ~body () =
              idempotency_key;
          ])
     ~body:(Openapi_runtime.Json_body (Send_inbox_draft_options.jsont, body))
+    ?idempotent:(Stdlib.Option.map (fun _ -> true) idempotency_key)
     ~response:(Openapi_runtime.Json Send_inbox_draft_response_success.jsont) ()

@@ -21,12 +21,11 @@ let main () =
       C.run client (send ~idempotency_key:"welcome/ada" "ada@example.com")
       >>| sent)
   >>= fun () ->
-  step "a 500, not sent again" (fun () ->
-      C.run client (send ~idempotency_key:"flaky/1" "bob@example.com") >>| sent)
+  step "a 500 without a key, not sent again" (fun () ->
+      C.run client (send "flaky@example.com") >>| sent)
   >>= fun () ->
-  step "a 500, retried with its key" (fun () ->
-      C.run client (retried_send ~idempotency_key:"flaky/2" "bob@example.com")
-      >>| sent)
+  step "a 500 with a key, sent again" (fun () ->
+      C.run client (send ~idempotency_key:"flaky/2" "bob@example.com") >>| sent)
   >>= fun () ->
   step "an invalid from" (fun () ->
       C.run client (send ~from:"acme" "carol@example.com") >>| sent)

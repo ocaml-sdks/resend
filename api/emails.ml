@@ -307,6 +307,7 @@ let send ?idempotency_key ~body () =
              idempotency_key;
          ])
     ~body:(Openapi_runtime.Json_body (Send_email_request.jsont, body))
+    ?idempotent:(Stdlib.Option.map (fun _ -> true) idempotency_key)
     ~response:(Openapi_runtime.Json Send_email_response.jsont) ()
 
 let get ~email_id () =
@@ -358,6 +359,7 @@ let send_batch ?idempotency_key ~body () =
          ])
     ~body:
       (Openapi_runtime.Json_body (Jsont.list Send_email_request.jsont, body))
+    ?idempotent:(Stdlib.Option.map (fun _ -> true) idempotency_key)
     ~response:(Openapi_runtime.Json Create_batch_emails_response.jsont) ()
 
 let list_attachments ~email_id ?limit ?after ?before () =

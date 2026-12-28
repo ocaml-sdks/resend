@@ -32,15 +32,13 @@ let () =
                 (send ~idempotency_key:"welcome/ada" "ada@example.com")))
      in
      let* () =
-       step "a 500, not sent again" (fun () ->
-           Lwt.map sent
-             (C.run client (send ~idempotency_key:"flaky/1" "bob@example.com")))
+       step "a 500 without a key, not sent again" (fun () ->
+           Lwt.map sent (C.run client (send "flaky@example.com")))
      in
      let* () =
-       step "a 500, retried with its key" (fun () ->
+       step "a 500 with a key, sent again" (fun () ->
            Lwt.map sent
-             (C.run client
-                (retried_send ~idempotency_key:"flaky/2" "bob@example.com")))
+             (C.run client (send ~idempotency_key:"flaky/2" "bob@example.com")))
      in
      let* () =
        step "an invalid from" (fun () ->

@@ -24,12 +24,10 @@ let () =
   step "the same key again" (fun () ->
       sent
         (C.run client (send ~idempotency_key:"welcome/ada" "ada@example.com")));
-  step "a 500, not sent again" (fun () ->
-      sent (C.run client (send ~idempotency_key:"flaky/1" "bob@example.com")));
-  step "a 500, retried with its key" (fun () ->
-      sent
-        (C.run client
-           (retried_send ~idempotency_key:"flaky/2" "bob@example.com")));
+  step "a 500 without a key, not sent again" (fun () ->
+      sent (C.run client (send "flaky@example.com")));
+  step "a 500 with a key, sent again" (fun () ->
+      sent (C.run client (send ~idempotency_key:"flaky/2" "bob@example.com")));
   step "an invalid from" (fun () ->
       sent (C.run client (send ~from:"acme" "carol@example.com")));
   step "every email" (fun () -> ids (C.all client every_email));

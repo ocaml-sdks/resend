@@ -114,25 +114,25 @@ An email sent from a template names it, with its variables, instead of
 
 A request that fails on the way, or with a 5xx, is sent again when that
 is safe: reading, deleting, or anything that Resend did not perform. An
-email is not, since Resend may have sent it already. With an idempotency
-key, a string of your own that names the email, such as
-`welcome/user-42`, Resend sends it once, however many times it gets it
-in the next 24 hours, and answers each time with the same email. Such a
-request can be sent again: `Openapi_runtime.with_idempotent` says so.
+email is not, since Resend may have sent it already, unless it has an
+idempotency key: a string of your own that names the email, such as
+`welcome/user-42`. Resend sends such an email once, however many times
+it gets it in the next 24 hours, and answers each time with the same
+email, so the client sends it again after a failure.
 
 ```ocaml
 let welcome client ~user_id ~to_ =
   Resend_lwt.run client
-    (Openapi_runtime.with_idempotent true
-       (A.Emails.send ~idempotency_key:("welcome/" ^ user_id)
-          ~body:
-            (A.Send_email_request.make ~from:"Acme <hello@acme.example>" ~to_:(String to_)
-               ~subject:"Welcome" ~text:"Welcome to Acme." ())
-          ()))
+    (A.Emails.send ~idempotency_key:("welcome/" ^ user_id)
+       ~body:
+         (A.Send_email_request.make ~from:"Acme <hello@acme.example>" ~to_:(String to_)
+            ~subject:"Welcome" ~text:"Welcome to Acme." ())
+       ())
 ```
 
 The key makes the program safe to run again too: after a crash, the
-emails it had sent are not sent twice.
+emails it had sent are not sent twice. Batches, events and replies from
+an inbox take a key as well.
 
 ### Lists and pages
 
@@ -158,7 +158,13 @@ emails it sends each day, by its plan. A request over a limit gets a
 waits for it, then sends the request again, a few times at most, after
 which it raises `Openapi_runner.Error` with a `Rate_limited` error. A
 program that sends many emails at once should send them in batches, with
-`A.Emails.send_batch`, rather than one request each.
+`A.Emails.send_batch`, rather than one request each, and can keep under
+its plan's rate with a client that spaces its requests:
+
+```ocaml
+let bulk_client () =
+  Resend_lwt.Client.from_env ~pacing:(Openapi_runner.Pacing.per_second 2.) ()
+```
 
 ### Webhooks
 
