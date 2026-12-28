@@ -1,0 +1,30 @@
+== Requests
+base URL: https://api.resend.com
+Emails.send: POST /emails
+  Idempotency-Key: welcome/42
+  {"from":"Acme <hello@acme.example>","to":["ada@example.com"],"subject":"Welcome","html":"<p>Hello</p>","tags":[{"name":"category","value":"welcome"}]}
+Emails.list: GET /emails?limit=2
+Domains.remove: DELETE /domains/d%201%2F2
+== Pages
+a page: 2 items, next after e2
+the last page: 1 items, next after none
+== Retries
+429 with Retry-After: rate limit, delay 1
+429, daily quota: rate limit, delay 3600
+422: fail
+500: retry, delay backoff, safe false
+== Webhooks
+Svix's vector: v1,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE=
+  signed: msg_1, email.delivered, 56761188-7520-42d8-8898-ff6fc54ce618 to delivered@resend.dev
+  Standard Webhooks' names: msg_1, email.delivered, 56761188-7520-42d8-8898-ff6fc54ce618 to delivered@resend.dev
+  previous secret: msg_1, email.delivered, 56761188-7520-42d8-8898-ff6fc54ce618 to delivered@resend.dev
+  tampered: error: the signature is wrong
+  another id: error: the signature is wrong
+  wrong secret: error: the signature is wrong
+  ten minutes late: error: sent 600 seconds before now
+  no signature: error: no svix-signature header
+  not a secret: error: not a signing secret (whsec_...)
+  unknown type: msg_1, email.teleported, other: {"type":"email.teleported","created_at":"2026-12-28T10:00:00Z","data":{"x":1}}
+  bad payload: error: not an event: Expected string but found number (at .type)
+  not JSON: error: not an event: Expected JSON value but found <
+  known types: 37, the first email.sent

@@ -1,0 +1,5 @@
+; Resend's real API, with the key in RESEND_API_KEY: see check.ml. Not a
+; test: it needs an account, and with --send it sends an email.
+(executable
+ (name check)
+ (libraries resend_api resend_lwt openapi-runtime openapi-runtime.runner lwt lwt.unix))

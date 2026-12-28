@@ -1,0 +1,5 @@
+; Resend's API with openapi-lwt.
+(library
+ (name resend_lwt)
+ (public_name resend-api-lwt)
+ (libraries resend_api openapi-runtime openapi-runtime.runner openapi-lwt lwt))

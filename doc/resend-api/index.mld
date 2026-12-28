@@ -1,0 +1,39 @@
+{0 resend-api}
+
+Bindings for Resend's email API: every operation, generated from
+Resend's OpenAPI specification, and its webhooks' signatures and events.
+A function describes a request and decodes its response; a runner sends
+it:
+{{:https://ocaml-sdks.github.io/resend/resend-api-lwt/index.html}resend-api-lwt},
+{{:https://ocaml-sdks.github.io/resend/resend-api-eio/index.html}resend-api-eio} or
+{{:https://ocaml-sdks.github.io/resend/resend-api-async/index.html}resend-api-async}.
+
+{[
+let domains () =
+  let client = Resend_lwt.Client.from_env () in
+  Resend_lwt.all client (Resend_api.Domains.list ())
+]}
+
+{1 Where to start}
+
+{ul
+{- {{:https://github.com/ocaml-sdks/resend#readme}The README}:
+   installing, sending an email, sending it once, pages, rate limits and
+   webhooks.}
+{- {!Resend_api}: the groups of operations, such as
+   {!Resend_api.Emails}, {!Resend_api.Domains} and
+   {!Resend_api.Contacts}, and every schema's type.}
+{- {!Resend_webhooks}, in the library [resend-api.webhooks]: webhooks'
+   signatures, and their events ({!Resend_webhooks.Event}).}}
+
+{1 The packages}
+
+{ul
+{- resend-api, this package: the operations and their types, and
+   webhooks, with no I/O.}
+{- {{:https://ocaml-sdks.github.io/resend/resend-api-lwt/index.html}resend-api-lwt},
+   {{:https://ocaml-sdks.github.io/resend/resend-api-eio/index.html}resend-api-eio} and
+   {{:https://ocaml-sdks.github.io/resend/resend-api-async/index.html}resend-api-async}:
+   the runners, which send them with Lwt, Eio or Async.}}
+
+{!modules: Resend_api Resend_webhooks}

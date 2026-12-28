@@ -1,0 +1,5 @@
+; Resend's API with openapi-async.
+(library
+ (name resend_async)
+ (public_name resend-api-async)
+ (libraries resend_api openapi-runtime openapi-runtime.runner openapi-async async_kernel))

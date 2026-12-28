@@ -1,0 +1,7 @@
+{0 resend-api-async}
+
+Send Resend's API operations with Async, with the API's base URL, key,
+pages and retry rules. See {!Resend_async} and the
+{{:https://github.com/ocaml-sdks/resend#readme}README}.
+
+{!modules: Resend_async}

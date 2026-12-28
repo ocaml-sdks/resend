@@ -1,0 +1,6 @@
+; Offline tests, without the network: requests, pages, the retry rules,
+; and webhooks' signatures and events.
+(test
+ (name test_resend)
+ (package resend-api)
+ (libraries resend_api resend_webhooks openapi-runtime openapi-runtime.runner jsont jsont.bytesrw))

@@ -1,0 +1,23 @@
+; Emails, pages, retries and a rate limit through each runner, against a
+; local stand-in for Resend's API (server.py): run.sh starts it and
+; compares the outputs with expected.txt. No key and no network needed.
+(library
+ (name local_check_common)
+ (modules common)
+ (wrapped false)
+ (libraries resend_api openapi-runtime openapi-runtime.runner))
+
+(executable
+ (name check_lwt)
+ (modules check_lwt)
+ (libraries local_check_common resend_api resend_lwt openapi-runtime openapi-runtime.runner lwt lwt.unix))
+
+(executable
+ (name check_eio)
+ (modules check_eio)
+ (libraries local_check_common resend_api resend_eio openapi-eio openapi-runtime openapi-runtime.runner eio eio_main))
+
+(executable
+ (name check_async)
+ (modules check_async)
+ (libraries local_check_common resend_api resend_async openapi-runtime openapi-runtime.runner async async_unix))

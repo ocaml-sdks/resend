@@ -1,0 +1,5 @@
+; Resend's API with openapi-eio.
+(library
+ (name resend_eio)
+ (public_name resend-api-eio)
+ (libraries resend_api openapi-runtime openapi-runtime.runner openapi-eio eio))

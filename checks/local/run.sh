@@ -1,0 +1,28 @@
+#!/bin/sh
+# checks/local/run.sh [PORT]: emails sent, with and without an
+# idempotency key, pages, retries and a rate limit through the Lwt, Eio
+# and Async runners, against server.py, a local stand-in for Resend's
+# API. Each runner's output must be expected.txt. The stand-in keeps
+# state (a 500 and a 429 answered once, the emails sent), so it is
+# started again for each runner.
+set -eu
+cd "$(dirname "$0")/../.."
+PORT=${1:-8792}
+dune build ./checks/local/check_lwt.exe ./checks/local/check_eio.exe ./checks/local/check_async.exe
+TMP=$(mktemp -d)
+SERVER=
+trap 'if [ -n "$SERVER" ]; then kill $SERVER 2>/dev/null || true; fi; rm -rf "$TMP"' EXIT INT TERM
+export RESEND_BASE_URL="http://127.0.0.1:$PORT" RESEND_API_KEY=re_test
+unset RESEND_LOG
+
+for v in lwt eio async; do
+  python3 checks/local/server.py "$PORT" > "$TMP/server.log" 2>&1 &
+  SERVER=$!
+  sleep 1
+  echo "== $v"
+  ./_build/default/checks/local/check_$v.exe > "$TMP/$v.txt"
+  cat "$TMP/$v.txt"
+  kill $SERVER; wait $SERVER 2>/dev/null || true; SERVER=
+  diff checks/local/expected.txt "$TMP/$v.txt"
+done
+echo "expected output: lwt eio async"

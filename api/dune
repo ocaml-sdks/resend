@@ -1,0 +1,6 @@
+(library
+ (name resend_api)
+ (public_name resend-api)
+ (modules resend_api api api_keys audiences automations broadcasts contact_properties contacts domains emails events inboxes logs o_auth receiving_emails security_checks segments suppressions templates topics usage webhooks schemas_emails schemas_c8bd912f schemas_usage schemas_domains schemas_api_keys schemas_o_auth schemas_security_checks schemas_audiences schemas_contacts schemas_broadcasts schemas_d75c3da7 schemas_receiving_emails schemas_webhooks schemas_templates schemas_segments schemas_topics schemas_89b55c55 schemas_contact_properties schemas_logs schemas_automations schemas_events schemas_webhook_events schemas_suppressions schemas_inboxes schemas_804f0f06)
+ (libraries openapi-runtime openapi-runtime.runner jsont ptime)
+ (flags (:standard -w -a)))
